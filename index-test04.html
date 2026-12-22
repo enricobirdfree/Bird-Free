@@ -1,0 +1,144 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#287e71"><title>BirdFree</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>*{box-sizing:border-box}body{margin:0;background:#f0f5f1;color:#234039;font:16px system-ui}main{max-width:760px;margin:auto;padding:16px}header{display:flex;align-items:center;gap:12px}h1{margin:0;font-size:32px;letter-spacing:-1.5px}h1 span{color:#287e71}small{color:#536e64}section{background:white;border-radius:18px;padding:15px;margin:14px 0}input,select,button,textarea{font:inherit;border:1px solid #cbd9d1;border-radius:10px;padding:12px;min-width:0}input,select,textarea{width:100%;background:white}button{background:#287e71;color:white;border:0;cursor:pointer}[hidden]{display:none!important}button:disabled{opacity:.5}button.secondary{background:#e5efea;color:#234039}.row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}#map{height:46vh;min-height:280px;border-radius:14px;z-index:0}label{display:block;margin:10px 0 4px}#results button{display:block;width:100%;text-align:left;margin:5px 0}p{line-height:1.45}article{border-top:1px solid #ddd;padding:12px 0}footer{text-align:center;padding:12px}dialog{border:0;border-radius:18px;width:min(92vw,460px);color:inherit}dialog::backdrop{background:#0007}
+h2{font-size:21px;margin:0 0 12px}h3{margin:0 0 10px}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row button{flex-shrink:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #aecebd;outline-offset:2px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}.choices label,.checkline{display:flex;align-items:flex-start;gap:8px;margin:0;padding:7px 0}.choices input,.checkline input{width:auto;margin:3px 0;flex-shrink:0;accent-color:#287e71}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 9px;background:#edf3ee;font-size:13px;font-weight:600}.dot{width:11px;height:11px;border-radius:50%;display:inline-block}article strong{display:block;margin-bottom:5px}article p{margin:7px 0}article button{padding:7px 12px}#profileDialog{max-height:88vh;overflow:auto}fieldset{border:1px solid #d5e0da;border-radius:12px;padding:12px;margin:16px 0}legend{font-weight:600}dialog h2{margin-top:0}.popup-row{margin-bottom:8px;max-width:250px;white-space:normal;overflow-wrap:anywhere}.popup-row+ .popup-row{border-top:1px solid #ddd;padding-top:8px}#account{overflow-wrap:anywhere}#map{background:#e2ebe4}#list{overflow-wrap:anywhere}.muted{color:#536e64;font-size:14px}.christmas{text-align:center;background:#e6efe7}.christmas p{margin:8px 0}#authmsg:empty{display:none}@media(max-width:400px){main{padding:10px}section{padding:12px}.row button{padding:11px}.row input{width:100%}}
+</style></head><body><main><header><svg width="54" height="54" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#287e71"/><path d="M60 18C39 18 26 33 26 51c0 21 34 52 34 52s34-31 34-52c0-18-13-33-34-33Z" fill="white"/><path d="m43 50 12 12 23-26" stroke="#287e71" stroke-width="7" fill="none" stroke-linecap="round"/></svg><div><h1>bird<span>free</span></h1><small>Explore with peace of mind.</small></div></header><section><div id="account" role="status">Connessione…</div><form id="login"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button>Accedi</button></form><div class="profile-actions"><button id="profileBtn" hidden>Il mio profilo</button><button id="logout" class="secondary" hidden>Esci</button></div><p id="authmsg" role="status"></p></section><div id="app" hidden><section><form id="search"><div class="row"><input id="q" placeholder="Cerca una località" required><button>Cerca</button></div></form><div id="results"></div><label for="filter">Volatili da visualizzare</label><select id="filter"><option value="pigeons">Piccioni e colombi</option></select><div class="row"><button id="gps" class="secondary">◎ La mia posizione</button><button id="add">+ Segnala</button></div><p id="status" role="status"><small>Tocca la mappa per scegliere un punto.</small></p><div id="map" aria-label="Mappa delle osservazioni"></div><p><small>🟢 Nessuno osservato · 🟡 Pochi · 🟠 Diversi · 🔴 Molti<br>I pallini grigi indicano più osservazioni discordanti nello stesso punto. Le zone senza segnalazioni non sono valutate. Le osservazioni non garantiscono l’assenza di volatili.</small></p></section><section><div class="row"><h2 style="flex:1">Osservazioni della community</h2><button id="refresh" class="secondary">Aggiorna</button></div><small>Osservazioni condivise dalla community. Non pubblicare dati personali o indirizzi privati.</small><div id="list"></div></section></div><section class="christmas"><h3>Christmas Edition 2026</h3><p>A te e tutti quelli che come te vogliono vivere più serenamente il mondo esterno. Buon Natale 🎁</p></section><footer><small>La ricerca e la mappa utilizzano servizi OpenStreetMap; il GPS viene attivato soltanto su richiesta. Non condividere luoghi privati o informazioni sensibili nelle segnalazioni.<br>BirdFree · 0.4 · Prototipo non commerciale</small></footer></main><dialog id="dlg"><form id="report"><h2>Nuova osservazione</h2><p id="coords"></p><label>Nome del luogo<input id="place" required maxlength="100"></label><label>Volatile<select id="bird"><option value="pigeons">Piccioni e colombi</option></select></label><label>Presenza osservata<select id="level"><option value="0">Nessuno osservato</option><option value="1">Pochi</option><option value="2">Diversi</option><option value="3">Molti</option></select></label><label>Ambiente<select id="area"><option value="outdoor">Esterno</option><option value="indoor">Interno</option><option value="covered">Coperto</option></select></label><label>Comportamento (facoltativo)<select id="behavior"><option value="">Non specificato</option><option>Vicino ai tavoli</option><option>A terra</option><option>In volo vicino alle persone</option><option>Alla ricerca di cibo</option><option>Lontano dalle persone</option></select></label><label>Data e ora dell’osservazione<input type="datetime-local" id="observed" required></label><label>Note<textarea id="note" maxlength="500"></textarea></label><div class="row"><button type="button" class="secondary" id="cancel">Annulla</button><button>Salva</button></div></form></dialog><dialog id="profileDialog"><form id="profileForm"><h2>Il tuo profilo BirdFree</h2><p class="muted">Personalizza l’esperienza. Puoi cambiare queste scelte in qualsiasi momento.</p>
+<label>Nickname nella community<input id="nickname" minlength="2" maxlength="30" autocomplete="nickname" placeholder="Es. Enrico"></label><small>Visibile agli altri utenti registrati, anche sulle precedenti segnalazioni. Usa un alias senza email o dati personali. Se lasci il campo vuoto, il nickname già salvato resta invariato.</small>
+<fieldset><legend>Specie di tuo interesse</legend><p class="muted">Facoltativo · seleziona quelle che desideri visualizzare nella mappa.</p><label class="checkline"><input type="checkbox" id="allSpecies">Tutte le specie</label><div id="choices" class="choices"></div></fieldset>
+<fieldset><legend>Questionario facoltativo e privato</legend><p class="muted">Non è una diagnosi. Puoi non rispondere, oppure cancellare le risposte. Non saranno mostrate alla community né utilizzate per pubblicità.</p>
+<label>Perché usi BirdFree?<select id="motivation"><option value="">Preferisco non rispondere</option><option value="personal">Per un disagio personale</option><option value="family">Per aiutare una persona cara</option><option value="community">Per contribuire alla community</option><option value="professional">Per motivi professionali</option><option value="other">Altro</option></select></label>
+<label>Quanto incide il disagio?<select id="impact"><option value="">Preferisco non rispondere</option><option value="1">Lievemente</option><option value="2">Moderatamente</option><option value="3">Abbastanza</option><option value="4">Molto</option><option value="5">Condiziona molte scelte</option></select></label>
+<label>In quali situazioni?</label><div id="situations" class="choices"></div>
+<label class="checkline"><input type="checkbox" id="consent">Scelgo di salvare queste risposte facoltative nel mio profilo privato.</label><button type="button" class="secondary" id="clearAnswers">Cancella le risposte dal modulo</button></fieldset>
+<p id="profileMsg" role="status"></p><div class="row"><button type="button" class="secondary" id="skipProfile">Salta per ora</button><button id="saveProfile">Salva profilo</button></div><small>Le preferenze restano private nel database BirdFree, accessibili dal tuo account e agli amministratori del servizio. Le segnalazioni, invece, sono visibili agli utenti registrati. La mappa mostra osservazioni, non garanzie di assenza.</small></form></dialog><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const db=window.supabase?.createClient('https://uzktoxdbymdhfptvzqaa.supabase.co','sb_publishable_QPpldrM3Iyb7Q1-nWVprAg_VESFak__');
+const species=[['pigeons','Piccioni e colombi'],['seagulls','Gabbiani'],['crows','Corvi e cornacchie'],['magpies','Gazze'],['sparrows','Passeri'],['starlings','Storni'],['ducks','Anatre'],['geese','Oche'],['swans','Cigni'],['chickens','Galline e galli'],['peacocks','Pavoni'],['parrots','Pappagalli e parrocchetti'],['raptors','Rapaci'],['other','Altri volatili']];
+const speciesNames=Object.fromEntries(species);
+const levels=['Nessuno osservato','Pochi','Diversi','Molti'], colors=['#27865e','#d6a027','#e88424','#c44c43'];
+const areas={outdoor:'Esterno',indoor:'Interno',covered:'Coperto',unknown:'Non specificato'};
+const contexts=['Mangiare all’aperto','Passeggiare in città','Frequentare parchi','Andare in spiaggia','Viaggiare','Volatili che si avvicinano'];
+let records=[],session=null,profile=null,prefs=null,request=0,epoch=0,map,layer,pin,point=null,selectedName='',busy=false,profileReady=false;
+const say=s=>$('status').textContent=s;
+const el=(tag,value,cls)=>{const a=document.createElement(tag);if(value!==undefined)a.textContent=value;if(cls)a.className=cls;return a};
+const dateFmt=d=>new Date(d).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
+const author=r=>r.nickname||'Utente senza nickname';
+function setupOptions(){
+ for(const id of ['filter','bird']) $(id).replaceChildren(...(id==='filter'?[new Option('Tutte le specie','all'),new Option('Le mie preferenze','preferred')]:[]),...species.map(([k,v])=>new Option(v,k)));
+ $('filter').value='pigeons';
+ for(const [id,title] of species) addCheck('choices',id,title);
+ for(const title of contexts) addCheck('situations',title,title);
+}
+function addCheck(target,value,title){const l=el('label');const c=el('input');c.type='checkbox';c.value=value;l.append(c,document.createTextNode(title));$(target).append(l);}
+const getChecks=id=>Array.from($(id).querySelectorAll('input:checked'),x=>x.value);
+function setChecks(id,values){for(const c of $(id).querySelectorAll('input'))c.checked=values.includes(c.value)}
+$('allSpecies').onchange=()=>setChecks('choices',$('allSpecies').checked?species.map(s=>s[0]):[]);
+$('choices').onchange=()=>$('allSpecies').checked=getChecks('choices').length===species.length;
+function clearAnswers(){ $('motivation').value='';$('impact').value='';setChecks('situations',[]);$('consent').checked=false; }
+$('clearAnswers').onclick=()=>{clearAnswers();$('profileMsg').textContent='Premi Salva profilo per cancellare definitivamente le risposte salvate.'};
+function accountText(){ $('account').textContent=session?'Connesso: '+(profile?.nickname||'profilo personale'):'Accedi per consultare le segnalazioni'; }
+function openProfile(){
+ if(!session||!profileReady)return;
+ $('nickname').value=profile?.nickname||'';
+ const saved=prefs?.avoided_species||[];setChecks('choices',saved);$('allSpecies').checked=saved.length===species.length;
+ $('motivation').value=prefs?.motivation||'';$('impact').value=prefs?.impact||'';setChecks('situations',prefs?.situations||[]);$('consent').checked=!!(prefs?.motivation||prefs?.impact||(prefs?.situations||[]).length);
+ $('profileMsg').textContent='';$('skipProfile').textContent=prefs?.onboarding_completed?'Annulla':'Salta per ora';
+ if(!$('profileDialog').open)$('profileDialog').showModal();
+}
+async function loadProfile(e){
+ const uid=session?.user.id;if(!uid)return;
+ profileReady=false;
+ const [p,q]=await Promise.all([db.from('profiles').select('id,nickname').eq('id',uid).maybeSingle(),db.from('user_preferences').select('user_id,motivation,avoided_species,impact,situations,onboarding_completed').eq('user_id',uid).maybeSingle()]);
+ if(e!==epoch)return;
+ if(p.error||q.error){$('authmsg').textContent='Profilo non disponibile: '+(p.error||q.error).message;return}
+ profile=p.data;prefs=q.data;profileReady=true;accountText();
+ if(prefs?.avoided_species?.length)$('filter').value='preferred';
+ if(!prefs?.onboarding_completed)openProfile();
+}
+async function saveProfile(skip=false){
+ if(!session||!profileReady||busy)return;
+ const uid=session.user.id,e=epoch;busy=true;$('saveProfile').disabled=$('skipProfile').disabled=true;
+ const status=$('profileMsg');status.textContent='Salvataggio…';
+ try{
+  if(skip&&prefs?.onboarding_completed){$('profileDialog').close();return}
+  if(!skip){
+   const nickname=$('nickname').value.trim(),answers=!!($('motivation').value||$('impact').value||getChecks('situations').length);
+   if(nickname&&(nickname.length<2||nickname.length>30||nickname.includes('@')))throw Error('Scegli un nickname di 2–30 caratteri, senza indirizzi email.');
+   if(answers&&!$('consent').checked)throw Error('Per salvare le risposte facoltative, conferma la scelta oppure cancella le risposte.');
+   if(nickname){const p=await db.from('profiles').upsert({id:uid,nickname},{onConflict:'id'});if(p.error)throw p.error;if(e!==epoch)return;profile={id:uid,nickname};accountText()}
+   const next={user_id:uid,avoided_species:getChecks('choices'),motivation:$('consent').checked?$('motivation').value||null:null,impact:$('consent').checked&&$('impact').value?Number($('impact').value):null,situations:$('consent').checked?getChecks('situations'):[],onboarding_completed:true};
+   if(e!==epoch)return;
+   const q=await db.from('user_preferences').upsert(next,{onConflict:'user_id'});if(q.error)throw q.error;if(e!==epoch)return;prefs=next;
+   if(prefs.avoided_species.length)$('filter').value='preferred';else if($('filter').value==='preferred')$('filter').value='all';
+  } else {
+   const q=await db.from('user_preferences').upsert({user_id:uid,onboarding_completed:true},{onConflict:'user_id'});if(q.error)throw q.error;if(e!==epoch)return;prefs={...prefs,user_id:uid,onboarding_completed:true};
+  }
+  $('profileDialog').close();await refresh();
+ }catch(err){if(e===epoch)status.textContent='Salvataggio non completato: '+err.message}
+ finally {busy=false;$('saveProfile').disabled=$('skipProfile').disabled=false}
+}
+$('profileForm').onsubmit=e=>{e.preventDefault();saveProfile()};$('skipProfile').onclick=()=>saveProfile(true);$('profileBtn').onclick=openProfile;
+function popupRow(r){
+ const box=el('div',undefined,'popup-row');box.append(el('strong',r.place_name||'Luogo senza nome'),el('div',speciesNames[r.species_id]||r.species_id),el('div',levels[r.presence]+' · '+(areas[r.environment]||r.environment)),el('div','Segnalato da '+author(r)),el('div','Osservato: '+dateFmt(r.observed_at),'muted'));
+ if(r.behavior)box.append(el('div',r.behavior));if(r.notes)box.append(el('p',r.notes));return box;
+}
+function draw(){
+ const list=$('list');list.replaceChildren();if(layer)layer.clearLayers();
+ if(!session)return;
+ if(!records.length){list.textContent='Nessuna osservazione per il filtro selezionato.';return}
+ const groups=new Map();
+ for(const r of records){
+  const a=el('article');a.append(el('strong',r.place_name||'Luogo senza nome'),el('div',author(r)+' · '+dateFmt(r.observed_at),'muted'));
+  const badge=el('span',undefined,'badge'),dot=el('span',undefined,'dot');dot.style.background=colors[r.presence]||'#888';badge.append(dot,document.createTextNode(levels[r.presence]||'Non disponibile'));a.append(badge,el('div',(speciesNames[r.species_id]||r.species_id)+' · '+(areas[r.environment]||r.environment),'muted'));
+  if(r.behavior)a.append(el('div',r.behavior,'muted'));if(r.notes)a.append(el('p',r.notes));
+  if(map){const b=el('button','Mostra sulla mappa','secondary');b.onclick=()=>{map.setView([r.latitude,r.longitude],Math.max(map.getZoom(),16));$('map').scrollIntoView({block:'center',behavior:'smooth'});};a.append(b)}
+  list.append(a);
+  const k=r.latitude+','+r.longitude;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);
+ }
+ if(layer)groups.forEach(rows=>{
+  const r=rows[0],mixed=new Set(rows.map(v=>v.presence)).size>1,clr=mixed?'#64748b':colors[r.presence];
+  const m=L.circleMarker([r.latitude,r.longitude],{radius:rows.length>1?12:9,color:'#fff',weight:2,fillColor:clr,fillOpacity:1}).addTo(layer);
+  const content=el('div');if(rows.length>1)content.append(el('strong',rows.length+' osservazioni in questo punto'));for(const item of rows)content.append(popupRow(item));m.bindPopup(content,{maxHeight:280,maxWidth:260});
+ });
+}
+async function refresh(){
+ const n=++request,e=epoch;if(!session){records=[];draw();return}
+ $('refresh').disabled=true;
+ let query=db.from('observations').select('id,user_id,species_id,latitude,longitude,presence,place_name,environment,behavior,notes,observed_at').order('observed_at',{ascending:false}).limit(1000);
+ const f=$('filter').value;
+ if(f==='preferred'){const ids=prefs?.avoided_species||[];if(ids.length)query=query.in('species_id',ids);else{$('filter').value='all'}}else if(f!=='all')query=query.eq('species_id',f);
+ try {
+ const {data,error}=await query;if(n!==request||e!==epoch)return;if(error)throw error;
+ const ids=[...new Set(data.map(r=>r.user_id))].filter(Boolean),names=new Map();
+ for(let i=0;i<ids.length;i+=100){const p=await db.from('profiles').select('id,nickname').in('id',ids.slice(i,i+100));if(n!==request||e!==epoch)return;if(p.error)throw p.error;for(const row of p.data)names.set(row.id,row.nickname)}
+ records=data.map(r=>({...r,nickname:names.get(r.user_id)}));draw();
+ if(data.length===1000)say('Visualizzate al massimo le ultime 1000 osservazioni.');
+ }catch(err){if(n===request&&e===epoch){records=[];draw();$('list').textContent='Caricamento non riuscito: '+err.message}}
+ finally {if(n===request)$('refresh').disabled=false}
+}
+function initMap(){
+ if(map){map.invalidateSize();return}
+ if(!window.L){say('Mappa non disponibile. Controlla la connessione e ricarica.');return}
+ map=L.map('map').setView([44.697,7.855],13);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ layer=L.layerGroup().addTo(map);map.on('click',e=>choose(e.latlng));setTimeout(()=>map.invalidateSize(),100);
+}
+function choose(p,name=''){point=p;selectedName=name;if(pin)pin.remove();pin=L.marker(p).addTo(map);say('Punto selezionato. Premi + Segnala per recensirlo.')}
+function clearSessionData(){++request;records=[];profile=null;prefs=null;profileReady=false;point=null;selectedName='';if(pin){pin.remove();pin=null}if(layer)layer.clearLayers();if(map)map.closePopup();$('list').replaceChildren();$('results').replaceChildren();$('q').value='';$('report').reset();$('profileForm').reset();for(const id of ['dlg','profileDialog'])if($(id).open)$(id).close();$('refresh').disabled=false;$('filter').value='pigeons'}
+function applySession(s){
+ const old=session?.user.id,newId=s?.user.id;session=s;
+ $('login').hidden=!!s;$('logout').hidden=!s;$('profileBtn').hidden=!s;$('app').hidden=!s;
+ if(old===newId){accountText();return}
+ const e=++epoch;clearSessionData();accountText();
+ if(s){initMap();loadProfile(e).then(()=>{if(e===epoch)refresh()}).catch(err=>{if(e===epoch)$('authmsg').textContent=err.message})}
+}
+$('login').onsubmit=async e=>{e.preventDefault();if(!db)return;const b=e.submitter;b.disabled=true;$('authmsg').textContent='Accesso in corso…';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';$('authmsg').textContent='';applySession(data.session)}catch(err){$('authmsg').textContent='Accesso non riuscito: '+err.message}finally{b.disabled=false}};
+$('logout').onclick=async()=>{if(!db)return;const {error}=await db.auth.signOut({scope:'local'});if(error){$('authmsg').textContent=error.message;return}applySession(null);$('authmsg').textContent='Disconnesso.'};
+let last=0;
+$('search').onsubmit=async e=>{e.preventDefault();if(!map||!session)return;const time=Date.now();if(time-last<1200)return;last=time;const q=$('q').value.trim(),current=epoch;if(!q)return;$('results').replaceChildren();say('Ricerca in corso…');try{const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q));if(!res.ok)throw Error();const data=await res.json();if(current!==epoch)return;say(data.length?'Seleziona un risultato.':'Nessun risultato. Prova un nome più preciso.');for(const r of data){const b=el('button',r.display_name,'secondary');b.type='button';b.onclick=()=>{const p=L.latLng(+r.lat,+r.lon);map.setView(p,15);choose(p,r.name||q);$('results').replaceChildren()};$('results').append(b)}}catch(err){if(current===epoch)say('Ricerca non disponibile. Puoi navigare manualmente sulla mappa.')}};
+$('gps').onclick=()=>{if(!map||!session||!navigator.geolocation){say('GPS non disponibile');return}const current=epoch;navigator.geolocation.getCurrentPosition(p=>{if(current!==epoch)return;const ll=L.latLng(p.coords.latitude,p.coords.longitude);map.setView(ll,16);choose(ll)},()=>{if(current===epoch)say('Posizione non disponibile. Verifica i permessi del browser.')},{timeout:12000})};
+const localDate=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+$('add').onclick=()=>{if(!session||!point){say('Prima seleziona un punto sulla mappa o usa il GPS.');return}$('report').reset();$('coords').textContent=point.lat.toFixed(5)+', '+point.lng.toFixed(5);$('place').value=selectedName;$('bird').value=speciesNames[$('filter').value]?$('filter').value:(prefs?.avoided_species?.[0]||'pigeons');$('observed').value=localDate();$('dlg').showModal()};
+$('cancel').onclick=()=>$('dlg').close();
+$('report').onsubmit=async e=>{e.preventDefault();if(!point||!session)return;const btn=e.submitter;btn.disabled=true;const current=epoch,sid=$('bird').value;try{const date=new Date($('observed').value);if(!Number.isFinite(date.getTime())||date.getTime()>Date.now()+60000)throw Error('Inserisci una data di osservazione valida, non futura.');const name=$('place').value.trim();if(!name)throw Error('Inserisci il nome del luogo.');const {error}=await db.from('observations').insert({user_id:session.user.id,species_id:sid,latitude:point.lat,longitude:point.lng,presence:Number($('level').value),place_name:name,environment:$('area').value,behavior:$('behavior').value||null,notes:$('note').value.trim(),observed_at:date.toISOString()});if(error)throw error;if(current!==epoch)return;$('filter').value=sid;$('dlg').close();await refresh();say('Osservazione salvata nel database condiviso.')}catch(err){if(current===epoch)alert('Salvataggio non riuscito: '+err.message)}finally{btn.disabled=false}};
+$('filter').onchange=refresh;$('refresh').onclick=refresh;window.addEventListener('focus',()=>{if(session)refresh()});
+setupOptions();if(db){db.auth.onAuthStateChange((event,s)=>{setTimeout(()=>applySession(s),0)});db.auth.getSession().then(({data,error})=>{if(error)$('authmsg').textContent=error.message;else applySession(data.session)})}else{$('authmsg').textContent='Servizio di accesso non disponibile. Ricarica la pagina.';$('login').querySelector('button').disabled=true}
+</script></body></html>

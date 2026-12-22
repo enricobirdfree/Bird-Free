@@ -1,0 +1,16 @@
+{
+  "id": "./index-christmas.html",
+  "name": "BirdFree",
+  "short_name": "BirdFree",
+  "description": "Scopri le osservazioni sulla presenza di volatili nei luoghi che frequenti.",
+  "lang": "it",
+  "start_url": "./index-christmas.html",
+  "scope": "./index-christmas.html",
+  "display": "standalone",
+  "background_color": "#F4F7F1",
+  "theme_color": "#235C50",
+  "icons": [
+    {"src":"birdfree-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"birdfree-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
